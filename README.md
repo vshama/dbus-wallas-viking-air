@@ -10,10 +10,11 @@ A D-Bus service for **Victron Venus OS (GUI v2)** that allows controlling a **Wa
 - BLE protocol documentation available in [`docs/WALLAS-VIKING-AIR_BLE.md`](docs/WALLAS-VIKING-AIR_BLE.md).
 
 ## Screenshots
+## Screenshots
 
-![GUI v2 BLE connection](images/console-ble-connect.png)
-![GUI v2 Heating](images/console-heat.png)
-![VRM Heating](images/vrm.png)
+| BLE Disconnected | Console Heating | VRM Heating |
+| :---: | :---: | :---: |
+| ![GUI v2 BLE connection](images/console-ble-connect.png) | ![GUI v2 Heating](images/console-heat.png) | ![VRM Heating](images/vrm.png)
 
 ## Prerequisites
 
