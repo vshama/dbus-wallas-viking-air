@@ -88,3 +88,9 @@ Before installing or starting the service, the Wallas heater **must be paired an
   /data/dbus-wallas-viking-air/scripts/uninstall.sh
   ```
 
+## Disclaimer
+
+This is an independent, community-developed project and is not affiliated with, endorsed by, or supported by **Wallas-Marin Oy** or **Victron Energy B.V.** All product names and trademarks are the property of their respective owners.
+
+This software is provided "as is" under the MIT License. Always ensure safe operating conditions when controlling fuel-burning heating equipment.
+
