@@ -1,0 +1,11 @@
+[BLE]
+device_address: AA:BB:CC:DD:EE:FF
+timeout: 30
+
+[HEATER]
+min_temp = 5.0
+max_temp = 35.0
+
+[DBUS]
+device_instance = 100
+custom_name = Wallas Viking AIR

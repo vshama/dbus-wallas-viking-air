@@ -1,0 +1,6 @@
+#!/bin/sh
+echo "*** Starting dbus-wallas-viking-air ***"
+exec 2>&1
+cd /data/dbus-wallas-viking-air/src || exit 1
+exec python3 -u dbus_wallas.py
+
