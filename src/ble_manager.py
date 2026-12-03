@@ -152,7 +152,7 @@ class BLEManager:
         if "Value" in changed_properties:
             self._reset_watchdog_timer()
             raw_bytes = bytes(changed_properties["Value"].value)
-            logger.info(f"[NOTIFICATION] Hex: {raw_bytes.hex(' ')}")
+            logger.debug(f"[NOTIFICATION] Hex: {raw_bytes.hex(' ')}")
             if self.on_notification:
                 self.on_notification(raw_bytes)
 
@@ -177,7 +177,7 @@ class BLEManager:
         options = {"type": Variant("s", write_type)}
 
         async with self._write_lock:
-            logger.info(f"[TX RAW] Hex: {payload.hex(' ')} (type={write_type})")
+            logger.debug(f"[TX RAW] Hex: {payload.hex(' ')} (type={write_type})")
             try:
                 await self.cmd_char.call_write_value(payload, options)
             except Exception as e:
@@ -212,34 +212,53 @@ class BLEManager:
         await self._disconnect_event.wait()
 
     async def disconnect(self):
+        # Prevent re-entrant or concurrent disconnect calls
+        if not self.bus and not self.dev_iface and not self.notify_char:
+            self._disconnect_event.set()
+            return
+
+        current_task = asyncio.current_task()
+
         if self.on_connection_change:
             self.on_connection_change(False)
 
-        if self._idle_task and not self._idle_task.done():
+        # Only cancel background tasks if they are NOT the task currently executing disconnect()
+        if self._idle_task and not self._idle_task.done() and self._idle_task is not current_task:
             self._idle_task.cancel()
+        self._idle_task = None
 
-        if self._watchdog_task and not self._watchdog_task.done():
+        if self._watchdog_task and not self._watchdog_task.done() and self._watchdog_task is not current_task:
             self._watchdog_task.cancel()
+        self._watchdog_task = None
 
         if self.notify_char:
+            char = self.notify_char
+            self.notify_char = None
             try:
-                await self.notify_char.call_stop_notify()
+                await asyncio.wait_for(char.call_stop_notify(), timeout=2.0)
             except Exception:
                 pass
-            self.notify_char = None
 
         if self.dev_iface:
+            dev = self.dev_iface
+            self.dev_iface = None
             try:
-                await self.dev_iface.call_disconnect()
+                await asyncio.wait_for(dev.call_disconnect(), timeout=3.0)
             except Exception:
                 pass
-            self.dev_iface = None
+
+        self.cmd_char = None
 
         if self.bus:
-            self.bus.disconnect()
+            bus = self.bus
             self.bus = None
+            try:
+                bus.disconnect()
+            except Exception:
+                pass
 
         self._disconnect_event.set()
+        logger.info("BLE disconnected cleanly.")
 
 
 # Example usage
